@@ -1,5 +1,5 @@
 // 玄铁铸造厂 v0.1 —— 主胶水层:装配布局/编辑器/LSP/终端/运行/铁铺/文件树
-// 作用域纪律见 ide/AGENTS.md(调试器 UI / 插件系统 / Git 界面 = 禁区;界面设计器已按 .xtui 方案换代)
+// 作用域纪律见 AGENTS.md(调试器 UI / 插件系统 / Git 界面 = 禁区;界面设计器已按 .xtui 方案换代)
 import * as monaco from 'monaco-editor';
 import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';
 import jsonWorker from 'monaco-editor/esm/vs/language/json/json.worker?worker';
@@ -3368,9 +3368,9 @@ async function aboutModal(): Promise<void> {
       add('版权', '© 2026 MARKJY · 玄铁铸造厂');
       const repo = document.createElement('span');
       repo.className = 'linkish';
-      repo.textContent = 'github.com/MARKJY-China/XuanTie-Lang';
+      repo.textContent = 'github.com/MARKJY-China/XuanTie-Foundry';
       repo.addEventListener('click', () => {
-        void openUrl('https://github.com/MARKJY-China/XuanTie-Lang');
+        void openUrl('https://github.com/MARKJY-China/XuanTie-Foundry');
       });
       add('开源仓库', repo);
       add('官方文档', 'xt.markjy.com');

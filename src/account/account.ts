@@ -1,4 +1,4 @@
-// 账号:对接玄铁社区(XuanTieCommunity)现有账号端点,中枢决策记录见 ide/NOTES.md
+// 账号:对接玄铁社区(XuanTieCommunity)现有账号端点,中枢决策记录见 AGENTS.md
 // 契约(以 server/auth.go 为准):
 //   POST /api/auth/code     {email}
 //   POST /api/auth/register {email, code, username, password, invite_code?}

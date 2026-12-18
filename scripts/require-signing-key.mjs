@@ -16,7 +16,7 @@ if (existsSync(fallback)) {
   console.error('');
   console.error('[build] 检测到签名私钥,但 TAURI_SIGNING_PRIVATE_KEY 没设置。');
   console.error('[build] 直接跑 npm run build:app 会在最后签名步骤失败(白编译 2-3 分钟)。');
-  console.error('[build] 请改用一键脚本:  ide\\build.cmd');
+  console.error('[build] 请改用一键脚本:  build.cmd（仓库根目录）');
   console.error('[build] 或手动: set TAURI_SIGNING_PRIVATE_KEY=' + fallback);
   console.error('[build] 或手动: set TAURI_SIGNING_PRIVATE_KEY_PASSWORD=   (空密码,build.cmd 用 < nul 实现)');
   console.error('');

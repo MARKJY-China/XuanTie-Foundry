@@ -1,0 +1,55 @@
+# 玄铁铸造厂独立仓库 CI
+# 覆盖:API 文档书数据与语言仓库同步校验、编辑器工作流/设计器单测、前端构建、Rust 检查。
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: 检出铸造厂仓库
+        uses: actions/checkout@v4
+
+      # API 文档书数据由语言仓库 GUIDE/API、GUIDE/关键字、手册生成;检出语言仓库用于校验生成物未漂移。
+      - name: 检出语言仓库(GUIDE/API 数据源)
+        uses: actions/checkout@v4
+        with:
+          repository: MARKJY-China/XuanTie-Lang
+          ref: develop
+          path: lang
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 校验 API 文档书数据与语言仓库同步
+        run: node tools/gen-ide-api-docs.mjs --lang-repo lang --check
+
+      - name: 工作流/悬浮格式单测
+        run: npm run test:workflow
+
+      - name: 设计器自检
+        run: npm run test:designer
+
+      - name: 前端类型检查与构建
+        run: npm run build
+
+      - name: Rust 检查
+        run: cargo check --manifest-path src-tauri/Cargo.toml

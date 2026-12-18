@@ -68,7 +68,7 @@ export const ENCODINGS: string[] = [
   'Windows-1252',
 ];
 
-// 账号(社区账号体系,中枢决策见 ide/NOTES.md):登录后持 xt_session 会话令牌
+// 账号(社区账号体系,中枢决策见 AGENTS.md):登录后持 xt_session 会话令牌
 // loginAt = 本地登录时间戳;IDE 侧 7 天强制过期(服务端会话本为 30 天)
 export interface AccountState {
   baseUrl: string;

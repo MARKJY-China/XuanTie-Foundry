@@ -1,5 +1,5 @@
 /**
- * `@dsh-core`(ide/vendor/dsh/dist/dsh-core.mjs)的手写类型声明。
+ * `@dsh-core`(vendor/dsh/dist/dsh-core.mjs)的手写类型声明。
  * 刻意收窄:只声明 ide 运行时用到的面,字段以 DSH 0.2.0-rc.2 源码
  * (dsh-llm/src/types.ts、dsh-llm/src/message.ts、dsh-agent/src/runtime-types.ts)为准。
  * vendor 源码不进 tsc(include 只有 src),这里出错以 vendor 源码为仲裁。

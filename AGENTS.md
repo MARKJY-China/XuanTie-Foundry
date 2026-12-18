@@ -1,13 +1,25 @@
 # 玄铁铸造厂 —— 作用域纪律(对任何 AI / 贡献者永久生效)
 
+## 仓库定位与跨仓纪律(2026-12-18 用户立)
+
+- 本仓库 `https://github.com/MARKJY-China/XuanTie-Foundry` 是铸造厂的**唯一源码仓库**;
+  语言仓库 `https://github.com/MARKJY-China/XuanTie-Lang` 自 2026-12-18 起不再包含 `ide/`,
+  且已在语言仓库 `.gitignore` 排除 `/ide`。禁止把铸造厂的代码、文档、版本、安装包或工具改动提交到语言仓库。
+- 语言侧(编译器/运行时/GUIDE/API 文档)改动仍走语言仓库;若需要铸造厂配合(如 API 文档书数据、
+  LSP 悬停格式、安装包更新),只在本仓库改并提交。语言仓库的 `GUIDE/API`、`GUIDE/关键字` 是
+  本仓库 API 文档书的数据源:语言文档变更后在本仓库运行 `npm run docs:gen` 重新生成
+  `src/docs/api-docs.generated.ts` 并提交(默认读取同级 `../XuanTie` 语言仓库,可用 `--lang-repo` 指定)。
+- 本仓库默认分支 `main`;历史提交保留自 `XuanTie-Lang` 的 `ide/` 子树。
+
 ## 版本号与同类问题审计(永久纪律,2026-12-18 用户立)
 
 - **每次改动铸造厂都必须更新「关于」页面显示的版本号**;开发版遵循 `v<主>.<次>.<修订>-dev.<N>`。
   用户未明确指定新版本号时**只递增 dev 后缀**(如 `v1.0.0-dev.1` → `v1.0.0-dev.2`),不得改主/次/修订号。
-  当前基线:`v1.0.0-dev.3`(2026-12-18 由 v0.9.0 提升;未发布的 v0.10.0 并入 v1.0.0-dev.1;此后每次改动递增 dev 后缀)。
-  版本落点:`ide/package.json`、`ide/package-lock.json`、`ide/src-tauri/tauri.conf.json`、`ide/src-tauri/Cargo.toml`、
-  `ide/src-tauri/Cargo.lock`(xuantie-foundry)、`ide/README.md`、`src/ui/layout.ts` 欢迎页 fallback、
-  `ide/versionLog.md`;关于弹窗读 `getVersion()`,以实际显示为准;改完必须 `ide\build.cmd` 出 Release。
+  当前基线:`v1.0.0-dev.4`(2026-12-18 由 v0.9.0 提升;未发布的 v0.10.0 并入 v1.0.0-dev.1;此后每次改动递增 dev 后缀;
+  dev.4 为迁入 XuanTie-Foundry 独立仓库并更新关于页仓库链接)。
+  版本落点:`package.json`、`package-lock.json`、`src-tauri/tauri.conf.json`、`src-tauri/Cargo.toml`、
+  `src-tauri/Cargo.lock`(xuantie-foundry)、`README.md`、`src/ui/layout.ts` 欢迎页 fallback、
+  `versionLog.md`;关于弹窗读 `getVersion()`,以实际显示为准;改完必须用仓库根 `build.cmd` 出 Release。
 - **用户指出一类问题时,必须主动审计并修复所有同类位置,不能只改其列举处**。
   例:改 A 的文档参数名 → 扫完全部内置 API;改信号插入 → 同时改 `addSignalFunction` 与 `openSignalCode`。
   汇报必须列出审计范围、已修同类项与未处理项/原因。
@@ -16,7 +28,7 @@
 
 - 安装包界面/流程改在 `src-tauri/nsis/installer.nsi`(基于 Tauri 2 官方 installer.nsi 模板的自定义模板,
   `tauri.conf.json` 的 `bundle.windows.nsis.template` 指向它);模板内版本/产品名/路径一律用 `{{version}}` 等
-  Tauri 占位符,禁止写死;改模板后必须 `ide\build.cmd` 并用生成的
+  Tauri 占位符,禁止写死;改模板后必须用仓库根 `build.cmd` 并用生成的
   `src-tauri/target/release/nsis/x64/installer.nsi` 核对渲染结果。
 - 更新/覆盖模式:检测本机已装版本(`UNINSTKEY` 的 `DisplayVersion`,旧 WiX 安装走 HKLM 遍历),
   用 `nsis_tauri_utils::SemverCompare` 比较(已测:dev.2→dev.3=1、0.9.0=1、1.0.0=-1、相同=0、空=1):
@@ -118,7 +130,7 @@
   `truncCount ≥ 5` 展示作者联系方式(deps.getSupportContact ← /api/ai/config 的
   contactName/contactValue)+ 反馈弹窗(复用社区 /api/feedback,kind=bug)。改截断判定
   关键词(STREAM_TRUNCATED/finish_reason)前先想清楚与 truncCount 计数的联动。
-- **玄铁语言基础认知**:`ide/src/ai/xuantie-primer.ts`(常驻块;事实源 readme + GUIDE 手册
+- **玄铁语言基础认知**:`src/ai/xuantie-primer.ts`(常驻块;事实源语言仓库 readme + GUIDE 手册
   01/02/03,改前回查源文件);agent 模式由 `loadInstructions` 注入(环境快照之前);自定义
   通道简单对话在 runStream 里插 system 消息;官方简单对话由服务端 ai.go `xuanTiePrimer`
   常量注入(官方端点只允许 user/assistant 角色,客户端插 system 会被 400 拒绝)。两处文本
@@ -223,7 +235,7 @@
 - **打开即设计**:激活 `.xtui` 文件时编辑器区自动切成设计器(组件盘 / 画布 / 组件树 / 属性区 / 右键菜单);修改经 Monaco 模型整体替换写回(单步撤销、脏标记与保存走既有标签链路)。
 - **信号**:按钮/编辑框/复选框/开关/滑块/进度条/圆弧/下拉框可「实现 / 打开信号代码」,生成或跳转到 `函 窗口名.组件id.信号名(参数)`(写进界面文件 `code` 字段指定的脚本或 `src/<窗口名>.xt`)。
 - 规范(数据格式、控件类型、属性键、信号名、交互):[docs/铸造厂界面设计器-规范.md](../docs/铸造厂界面设计器-规范.md)。
-- 实现:`ide/src/ui/xtui/`(schema / model / designer / designer.css / designer.test.ts);单测 `npm run test:designer`。控件类型与属性键必须与 `lib/NUI/NUI.xt` 的加载器口径一致(新增控件 = 先改 NUI 加载器 → 更新 schema 与本规范)。
+- 实现:`src/ui/xtui/`(schema / model / designer / designer.css / designer.test.ts);单测 `npm run test:designer`。控件类型与属性键必须与语言仓库 `lib/NUI/NUI.xt` 的加载器口径一致(新增控件 = 先改 NUI 加载器 → 更新 schema 与 `docs/铸造厂界面设计器-规范.md`)。
 
 ## 技术事实速查(免去每次考古)
 
@@ -231,12 +243,12 @@
   能力 = completion / hover / definition / documentSymbol / publishDiagnostics;
   私有参数:`_xtcPath` 放 initialize params 顶层;`_fsPath` 放 didOpen / didChange / didSave params 顶层。
   IDE 端解析链(顺序):设置 → PATH → `<工作区>\lsp\` → xtc 同目录 → xtc 上 1-2 级的 `lsp\`
-  (开发布局 build\env\xtc.exe → 仓库根 lsp\;用户自建工程全靠 xtc 锚定兜底)。
+  (开发布局 `XuanTie-Lang/build/env/xtc.exe` → `XuanTie-Lang/lsp/`;用户自建工程全靠 xtc 锚定兜底)。
   LSP 连接/重连后必须对已打开文档补发 didOpen,否则这些文档永远没有补全与诊断。
 - 运行:`xtc pao <文件.xt>`(编译+运行,go run 语义);语义检查:`xtc 铁 <文件> --检查`。
   **注意**:截至 2026-09-30,所有已构建 xtc(含旧链顶)都不认 pao——它只在未编译的工作区源码里。
   IDE 在运行前探测 `xtc -h` 是否含 pao,否则回退 `tie -sc <缓存目录> → 运行产物` 两步。
-- **编译一律用最新自举链顶**(以 `ls -lt build/xtc_s*.exe` 现查为准,勿用记忆里的旧级;旧级一律视为过期)。
+- **编译一律用语言仓库最新自举链顶**(以语言仓库 `ls -lt build/xtc_s*.exe` 现查为准,勿用记忆里的旧级;旧级一律视为过期)。
   教训:重建 xt_lsp 后必须冒烟验证(补全应含 时/文件/数学 3 项命名空间,总数 72)——
   s6 时代曾出现 6 连建 1 次产出功能残缺二进制(69 项)的现象;s3(2026-09-30 链顶)6/6 正常,
   IR 阶段逐字节确定。当前 lsp/xt_lsp.exe 即 s3 构建(md5 655343d4…)。
@@ -254,8 +266,8 @@
   前端资源是编译期内嵌的:改前端后直接 `npx tauri build` 即可(其内部会先跑 `npm run build`)。
   重编报 `os error 5 拒绝访问` = 旧 exe 还在运行(Windows 文件锁),关掉铸造厂再编。
 - **发行构建与投放**(2026-11-13 用户立,取代 2026-10-02「由用户执行」):每次改完铸造厂,
-  AI 都要用 `ide\build.cmd` 出 Release——安装包在
+  AI 都要用仓库根 `build.cmd` 出 Release——安装包在
   `src-tauri\target\release\bundle\nsis\玄铁铸造厂_<版本>_x64-setup.exe`(同名 `.sig` 成对),
   并把 `src-tauri\target\release\xuantie-foundry.exe` 与 `WebView2Loader.dll` 复制到
-  `build\dist\ide\`(发行包收录位置;`build/` 已 gitignore,复制不进提交)。
+  本仓库 `build\dist\ide\`(发行包收录位置;`build/` 已 gitignore,复制不进提交)。
   构建前确认铸造厂没在运行(exe 被锁会报 `os error 5 拒绝访问`);实机冒烟仍由用户执行。

@@ -8,6 +8,18 @@
 
 对标关系:铸造厂版本独立演进,不随玄铁语言版本号走;每个版本条目注明当轮实测对标的玄铁工具链状态。
 
+## v1.0.0-dev.4 (2026-12-18)
+
+迁入独立仓库 `XuanTie-Foundry` 版。对标:玄铁编译器/运行时 2026-12-18、NUI v0.2.0、LVGL v9.6.0。
+
+#### 仓库迁移(与语言仓库彻底分离)
+
+- 铸造厂从 `XuanTie-Lang/ide/` 迁出至独立仓库 **https://github.com/MARKJY-China/XuanTie-Foundry**(保留自 `ide/` 子树的完整提交历史);语言仓库删除 `ide/` 并在 `.gitignore` 排除 `/ide`,不再接收任何铸造厂改动。
+- 关于弹窗「开源仓库」改为 `github.com/MARKJY-China/XuanTie-Foundry`;AGENTS/README/源码注释与文档路径改为仓库根(`src/`、`package.json`、`build.cmd`、`versionLog.md`);界面设计器规范与 macOS 构建教程移入 `docs/`。
+- API 文档书生成器迁入 `tools/gen-ide-api-docs.mjs`(新增 `--lang-repo`,默认读同级 `../XuanTie`;输出 `src/docs/api-docs.generated.ts`);新增独立 CI(文档书同步校验/单测/前端构建/Rust 检查)与 Windows 安装包发布流水线。
+- 版本按规则递增 dev.3 → `v1.0.0-dev.4`:package/lock、tauri.conf、Cargo/lock、README、欢迎页 fallback、AGENTS 基线、versionLog、设计器规范同步。
+- 验证:`npm run test:workflow` 48 项、`npm run test:designer` 47 项、`npm run build`、`cargo check`、`docs:check`(对语言仓库 HEAD)、`build.cmd` 产出 `玄铁铸造厂_1.0.0-dev.4_x64-setup.exe`(+`.sig`)。
+
 ## v1.0.0-dev.3 (2026-12-18)
 
 安装包更新/覆盖模式版。对标:玄铁编译器/运行时 2026-12-18、NUI v0.2.0、LVGL v9.6.0。

@@ -1,10 +1,15 @@
-# 玄铁铸造厂(ide/)
+# 玄铁铸造厂(XuanTie Foundry)
 
 玄铁语言官方 IDE。Tauri 2 壳 + Monaco + xt_lsp + xterm.js。
-终态(见根 readme「大致计划」v2.0.0)是用玄铁自己的渲染/UI 库自写 IDE;本目录是
+
+- 本仓库:**https://github.com/MARKJY-China/XuanTie-Foundry**(铸造厂唯一源码仓库)
+- 语言仓库:**https://github.com/MARKJY-China/XuanTie-Lang**(2026-12-18 起不再包含 `ide/`;接口/文档书数据源仍在语言仓库)
+- 作用域纪律见 [AGENTS.md](AGENTS.md);安装包与更新/覆盖模式见下方「安装包」;版本史见 [versionLog.md](versionLog.md)。
+
+终态(见语言仓库 readme「大致计划」v2.0.0)是用玄铁自己的渲染/UI 库自写 IDE;本仓库是
 那条路成熟之前用成熟技术栈先落地的"壳"。
 
-对标库版本说明:本子工程当前 **v1.0.0-dev.3**,对标玄铁 v1.0-rc.6 线工具链(NUI v0.2.0 / LVGL v9.6.0)。
+对标库版本说明:本工程当前 **v1.0.0-dev.4**,对标玄铁 v1.0-rc.6 线工具链(NUI v0.2.0 / LVGL v9.6.0)。
 
 **安装包更新/覆盖模式**:自定义安装包模板为 `src-tauri/nsis/installer.nsi`。检测到本机已装更旧版本时进入更新模式,只询问「是否立即更新到 vX」;已装相同/更新版本时进入覆盖模式(不卸载、直接覆盖同一目录),只询问「是否用当前安装包 vX 覆盖安装到同一目录」;两种模式都不再展示卸载/重装/安装目录/开始菜单/完成页。确认后若铸造厂正在运行,会先弹「未保存内容可能丢失」提示,确认后自动关闭铸造厂并等待退出再安装;取消则退出安装并保留运行中的铸造厂。`/UPDATE`、`/P`、`/S` 不弹确认窗(兼容 updater/静默部署)。
 
@@ -35,8 +40,9 @@
 - **工具与账号**:内嵌终端(ConPTY + xterm 多会话)、铁铺(安装/搜索/列出/清理/更新检查)、
   新建工程模板、账号(社区统一账号 / AI 用量与订阅)。
 
-禁令(调试器 UI / 插件系统 / Git 界面 / 控件设计器)见 [AGENTS.md](AGENTS.md);
-实现细节与踩坑记录见 [NOTES.md](NOTES.md);版本史见 [versionLog.md](versionLog.md)。
+禁令(调试器 UI / 插件系统 / Git 界面)见 [AGENTS.md](AGENTS.md);
+界面设计器规范见 [docs/铸造厂界面设计器-规范.md](docs/铸造厂界面设计器-规范.md);
+macOS 构建见 [docs/铸造厂macOS构建教程.md](docs/铸造厂macOS构建教程.md);版本史见 [versionLog.md](versionLog.md)。
 
 ## 构建
 
@@ -48,7 +54,6 @@
   (`D:\MSYS2\ucrt64\bin` 进 PATH 即可;实测 GCC 15.2 链接通过)。Linux / macOS 用系统 gcc / clang。
 
 ```bash
-cd ide
 npm install
 npm run tauri dev     # 开发(先起 vite,再起 Tauri 窗口)
 npm run build:app     # 发行包(NSIS 安装包 + updater 签名)
@@ -77,23 +82,37 @@ Windows 上还有一键脚本 **`build.cmd`**(双击或在 cmd/PowerShell 里跑
 **报 `cannot find -lgcc_eh` 怎么办**:这是链接时挑到了 TDM-GCC(10.3 缺该库),不是代码问题。
 两个原因各占一半——(1) 终端是改 PATH 之前开的,开个新终端再跑;
 (2) PATH 里 `C:\TDM-GCC-64\bin` 排在 `D:\MSYS2\ucrt64\bin` 前面,调换顺序或把 TDM 从 PATH 移除
-(打包脚本 `release/make_pkg.sh` 用绝对路径找 TDM,不依赖 PATH)。急用时的兜底:
+(语言仓库的打包脚本 `release/make_pkg.sh` 用绝对路径找 TDM,不依赖 PATH)。急用时的兜底:
 `RUSTFLAGS="-C link-self-contained=yes" npm run build:app`(改用 rust-lld 自带 libgcc_eh)。
 
 ## 工具链配置
 
 「⚙ 设置」里可指定三个 exe(留空则按 PATH 自动探测,顺序:设置 → PATH → 工作区约定位置):
 
-- `xt_lsp.exe` —— LSP 服务器(本仓库开发布局在 `lsp/xt_lsp.exe`)
+- `xt_lsp.exe` —— LSP 服务器(语言仓库 `XuanTie-Lang/lsp/xt_lsp.exe`,或随玄铁工具链安装)
 - `xtc.exe` —— 编译器(建议指向含预编译 runtime `.o` 的目录:无 `.o` 时每次编译现场编 C,慢约 7 秒)
 - `tiepm.exe` —— 铁铺
 
 保存级语义诊断依赖 xtc:xt_lsp 在 didSave 时会调 `xtc 铁 <文件> --检查` 并把
 语义错误合并进诊断。打字时的实时波浪线来自 xt_lsp 自带解析器,与该设置无关。
 
+## API 文档书数据
+
+内置 API 文档书数据 `src/docs/api-docs.generated.ts` 由语言仓库的 GUIDE/API、GUIDE/关键字、手册生成:
+
+```bash
+# 默认读取同级 ../XuanTie;可用 --lang-repo 指定语言仓库路径
+npm run docs:gen
+npm run docs:check
+```
+
+语言仓库文档更新后需在本仓库重新生成并提交;CI 会检出语言仓库 `develop` 校验生成物。
+
 ## 目录
 
 ```
+docs/         铸造厂界面设计器规范 / macOS 构建教程
+tools/        gen-ide-api-docs.mjs(从语言仓库 GUIDE 生成文档书数据)
 src/          前端(TS + Vite,零框架)
   lang/xt.ts        Monarch 语法 + 主题
   lsp/              JSON-RPC 客户端 + Monaco 功能挂接

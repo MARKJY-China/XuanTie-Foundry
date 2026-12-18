@@ -1,12 +1,12 @@
 {
   "name": "xuantie-foundry",
   "private": true,
-  "version": "1.0.0-dev.3",
+  "version": "1.0.0-dev.4",
   "description": "玄铁铸造厂 —— 玄铁语言 IDE(v0.2:Tauri 2 壳 + Monaco + xt_lsp + xterm)",
   "scripts": {
     "dev": "vite",
-    "docs:gen": "node ../tools/gen-ide-api-docs.mjs",
-    "docs:check": "node ../tools/gen-ide-api-docs.mjs --check",
+    "docs:gen": "node tools/gen-ide-api-docs.mjs --lang-repo ../XuanTie",
+    "docs:check": "node tools/gen-ide-api-docs.mjs --lang-repo ../XuanTie --check",
     "build": "tsc --noEmit && vite build",
     "test:designer": "esbuild src/ui/xtui/designer.test.ts --bundle --platform=node --format=esm --outfile=node_modules/.tmp/designer-test.mjs && node node_modules/.tmp/designer-test.mjs",
     "test:workflow": "esbuild src/ui/workflow.test.ts --bundle --platform=node --format=esm --outfile=node_modules/.tmp/workflow-test.mjs && node node_modules/.tmp/workflow-test.mjs",
