@@ -61,9 +61,15 @@ permissions:
 
 jobs:
   dmg:
-    # 用最新 runner(编译 SDK 最新):红绿灯样式由编译时的 SDK 版本决定,
-    # macOS 26 的红绿灯比 macOS 14 的大一圈、渲染样式不同——
-    # 若用 macos-14 打包,产物在 macOS 26 上会退化成旧样式,故此处不要沿用主仓库工具链的 macos-14 惯例
+    # 用最新 runner(编译 SDK 最新):红绿灯(左上角关闭/最小化/全屏三个圆点)的尺寸与间距由打包 SDK 决定,
+    # 分界在 macOS 26——26 起变大、间距拉开;macOS 14 与 15 都是紧凑的小圆点,打出来一样。
+    # (macOS 版本链按序为 14 → 15 → 26 → 27;中间的 16–25 不存在——自 2025 年起版本号改为"发布年份+1",故 15 的下一代即 26)
+    # macOS 27 的尺寸/间距与 26 相同,26 与 27 之间这套装饰没有换参数;观感上 26 是扁平化纯色圆点,
+    # 27 在圆点上下各多一道白色弧状反光(像被光扫过),并加了按住左键拖动时的回弹。
+    # `macos-latest` 现已指向 macOS 26 Arm64;`macos-14` 标签已退役(2026-11-06 起报
+    # "The configuration 'macos-14-arm64-us-default' is not supported"),要固定版本只能选 macos-15 或 macos-26。
+    # 若要固定版本:纯命令行产物(如语言仓的 xtc)选 macos-15,部署面更宽;带窗口的 GUI 产物建议 macos-26——窗口装饰的断代在 26,
+    # 26 与 27 观感几乎一致,GitHub 目前也没有 27 镜像(macos-latest 即 26),不必等 27。
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
