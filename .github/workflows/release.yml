@@ -1,7 +1,8 @@
-# 玄铁铸造厂独立发布流水线(Windows NSIS 安装包)
-# - push tag v*:构建 Windows 安装包(+ updater 签名),创建 GitHub Release 并上传产物;
+# 玄铁铸造厂独立发布流水线(Windows NSIS + macOS dmg)
+# - push tag v*:构建 Windows 安装包与 macOS dmg(+ updater 签名,仅 Windows),创建 GitHub Release 并上传产物;
 # - workflow_dispatch:只构建并上传 artifact 供预演。
-# 自动更新签名私钥通过仓库 secret TAURI_SIGNING_PRIVATE_KEY(空密码)提供;缺失时构建不带 updater 签名。
+# 自动更新签名私钥通过仓库 secret TAURI_SIGNING_PRIVATE_KEY(空密码)提供;缺失时 Windows 构建不带 updater 签名。
+# macOS 侧不产 updater 产物(见 macos job 里的 createUpdaterArtifacts:false),因此不需要任何 secret。
 name: 发布
 
 on:
@@ -64,15 +65,70 @@ jobs:
           path: out/
           if-no-files-found: error
 
+  # macOS:产物为 arm64 的 .app + 装在里面的 dmg(拖拽式安装)。
+  # 既不做 pkg,也不做公证:ad-hoc 签名,用户首次打开需右键"打开"或去掉隔离属性,
+  # 具体步骤见 docs/铸造厂macOS发布-CI.md 的"用户侧"一节。
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 构建铸造厂(macOS .app + .dmg)
+        shell: bash
+        run: |
+          set -e
+          # targets 固定为 app,dmg:仓库配置里的 nsis 在 darwin 上不适用;
+          # 关掉 updater 产物,避免在 macOS 上生成需要签名密钥的 .app.tar.gz。
+          npx tauri build --bundles app,dmg --features custom-protocol \
+            --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - name: 收拢产物
+        shell: bash
+        run: |
+          set -e
+          mkdir -p out
+          cp src-tauri/target/release/bundle/dmg/*.dmg out/
+          echo '--- 产物 ---'
+          ls -lh out/
+          echo '--- 签名状态 ---'
+          codesign -dv src-tauri/target/release/bundle/macos/*.app 2>&1 | grep -E 'Identifier|Signature' || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: foundry-macos
+          path: out/
+          if-no-files-found: error
+
   release:
-    needs: windows
+    needs: [ windows, macos ]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: foundry-windows
-          path: out
+          path: out/windows
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: foundry-macos
+          path: out/macos
 
       - name: 列出产物
         run: find out -type f | sort
@@ -80,6 +136,6 @@ jobs:
       - name: 创建 Release 并上传
         uses: softprops/action-gh-release@v2
         with:
-          files: out/*
+          files: out/**/*
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, '-dev.') }}
