@@ -11,11 +11,15 @@
 
 ## 二、流水线怎么加
 
+镜像固定写 `macos-26`，不用 `macos-latest`：`latest` 目前也是 26，但 GitHub 迁移时会跟着漂；写死 26 才可复现，也正好对上「窗口装饰新样式从 26 起」。
+
+
 `.github/workflows/release.yml` 里加一个 `macos` job，并让 `release` job 等它：
 
 ```yaml
   macos:
-    runs-on: macos-latest
+    # 固定 26:latest 现在也是 26,但 GitHub 迁移会跟着漂,写死才可复现
+    runs-on: macos-26
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -103,8 +107,8 @@ xattr -dr com.apple.quarantine /Applications/玄铁铸造厂.app
 
 ## 五、已知限制
 
-- **只有 arm64**：`runs-on: macos-latest` 是 Apple Silicon 机器，产物为 arm64，Intel Mac 需要 Rosetta 转译运行；若要 Intel 原生包，得再加 `macos-26-intel`（这是 Intel 镜像能用的最后一档，macOS 27 已不支持 Intel）。
-- **runner 容量**：GitHub 的 macOS arm64 机器长期紧张，任务可能长时间排队，偶发出现「未被分配到 runner」而 cancelled。这不是构建失败，重跑即可。
+- **只有 arm64**：`runs-on: macos-26` 是 Apple Silicon 机器，产物为 arm64，Intel Mac 需要 Rosetta 转译运行；若要 Intel 原生包，得再加 `macos-26-intel`（这是 Intel 镜像能用的最后一档，macOS 27 已不支持 Intel）。
+- **runner 供给紧张**（与内存无关）：GitHub 提供的 macOS 机器池长期紧张（arm64 尤甚），任务可能长时间排队，偶发出现「未被分配到 runner」而 cancelled。这不是构建失败，重跑即可。
 - **无自动更新**：macOS 侧没有 updater 产物，用户升级需要重新下载 dmg。
 
 ## 六、本地复核（可选）

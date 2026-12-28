@@ -69,7 +69,9 @@ jobs:
   # 既不做 pkg,也不做公证:ad-hoc 签名,用户首次打开需右键"打开"或去掉隔离属性,
   # 具体步骤见 docs/铸造厂macOS发布-CI.md 的"用户侧"一节。
   macos:
-    runs-on: macos-latest
+    # 固定 26 而不是 latest:latest 现在也是 26,但 GitHub 迁移会跟着漂;写死 26 可复现,
+    # 且窗口红绿灯的新样式(大直径、间距拉开)从 26 起,26 的 SDK 出的包就是新样子。
+    runs-on: macos-26
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
