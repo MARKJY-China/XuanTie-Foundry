@@ -108,7 +108,7 @@ xattr -dr com.apple.quarantine /Applications/玄铁铸造厂.app
 ## 五、已知限制
 
 - **只有 arm64**：`runs-on: macos-26` 是 Apple Silicon 机器，产物为 arm64，Intel Mac 需要 Rosetta 转译运行；若要 Intel 原生包，得再加 `macos-26-intel`（这是 Intel 镜像能用的最后一档，macOS 27 已不支持 Intel）。
-- **runner 供给紧张**（与内存无关）：GitHub 提供的 macOS 机器池长期紧张（arm64 尤甚），任务可能长时间排队，偶发出现「未被分配到 runner」而 cancelled。这不是构建失败，重跑即可。
+- **runner 供给紧张**：GitHub 提供的 macOS 机器池长期紧张（arm64 尤甚），任务可能长时间排队，偶发出现「未被分配到 runner」而 cancelled。这不是构建失败，重跑即可。
 - **无自动更新**：macOS 侧没有 updater 产物，用户升级需要重新下载 dmg。
 
 ## 六、本地复核（可选）
